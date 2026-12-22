@@ -67,7 +67,7 @@ You can also double-click `start-hermes.cmd` (or create a desktop shortcut to it
 - Desktop: **Settings → Accounts → GitHub Copilot → Sign in** (device-code flow: open the shown link, enter the code), or
 - CLI: `.venv\Scripts\python.exe -m hermes_cli.main auth add copilot`
 
-The Copilot provider is already bundled in `plugins/model-providers/github-copilot` — no separate plugin install is needed, and Hermes will not try to fetch it from the plugin catalog. After sign-in, pick **GitHub Copilot** in the model picker (or set `model.provider: copilot` and e.g. `model.default: gpt-4.1` in `%USERPROFILE%\.hermes\config.yaml`). `COPILOT_GITHUB_TOKEN` / `hermes auth add copilot --api-key <token>` also works without the browser flow.
+The Copilot provider is already bundled in `plugins/model-providers/github-copilot` — no separate plugin install is needed, and Hermes will not try to fetch it from the plugin catalog. Both the bundled plugin's Responses transport name and the catalog plugin's newer spelling are accepted and normalized at runtime, `copilot-acp` (external CLI) is hidden and saved selections are routed to the API provider, and model pickers always use the `/responses` wire for GPT-5+/GPT-6 models. After sign-in, pick **GitHub Copilot** in the model picker (or set `model.provider: copilot` and e.g. `model.default: gpt-4.1` in `%USERPROFILE%\.hermes\config.yaml`). `COPILOT_GITHUB_TOKEN` / `hermes auth add copilot --api-key <token>` also works without the browser flow.
 
 ### 2) Custom OpenAI-compatible endpoint
 

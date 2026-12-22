@@ -334,7 +334,6 @@ _CONTEXT_OVERFLOW_PATTERNS = (
     "exceeds the max_model_len", "max_model_len", "prompt length", "input is too long", "maximum model length",
     "context length exceeded", "truncating input",
     "slot context", "n_ctx_slot",
-    "", "",
     "tokens in request more than max tokens allowed",
     "input is too long", "max input token", "input token", "exceeds the maximum number of input tokens",
     # Together/Vendork-style: "Input length 131393 exceeds the maximum allowed input length of 131040

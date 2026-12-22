@@ -1478,6 +1478,19 @@ def _finalize_picker_rows(results: list, user_providers, current_model: str) -> 
                     and str(r.get("slug", "")).strip().lower() not in disabled]
     except Exception:
         pass
+    # Fork policy / pre-release profiles (e.g. copilot-acp without the external CLI): never offer
+    # them in model pickers even if a plugin's picker catalog added a row for them.
+    try:
+        from providers import unlisted_provider_names
+        hidden = unlisted_provider_names()
+        if hidden:
+            results = [
+                r for r in results
+                if str(r.get("slug", "")).strip().lower() not in hidden
+                and str(r.get("provider_id", "")).strip().lower() not in hidden
+            ]
+    except Exception:
+        pass
 
     # A custom/uncurated model set via `/model <provider>/<name>` would be invisible in every
     # picker (main and MoA slot pickers read these rows); inject it at the front of the current

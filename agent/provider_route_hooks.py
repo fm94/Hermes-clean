@@ -144,14 +144,24 @@ def model_api_mode(profile: Any, model: str, *, api_key: str | None = None) -> s
     answers the profile's declared ``api_mode``, logged with its traceback once per provider per process,
     so a model pick never fails where runtime resolution succeeded."""
     try:
-        return profile.api_mode_for_model(model, api_key=api_key)
+        answer = profile.api_mode_for_model(model, api_key=api_key)
+        return _canonical_profile_api_mode(answer)
     except Exception:  # health: allow BLE001 -- plugin hook boundary; logged with traceback once below
         name = getattr(profile, "name", "?")
         if name not in _API_MODE_WARNED:
             _API_MODE_WARNED.add(name)
             logger.warning("provider %s: api_mode_for_model failed; using its declared api_mode", name,
                            exc_info=True)
-        return profile.api_mode or "chat_completions"
+        return _canonical_profile_api_mode(profile.api_mode) or "chat_completions"
+
+
+def _canonical_profile_api_mode(mode: Any) -> Any:
+    """Map plugin spellings onto this core's transport names (alternate Responses name -> ``respapi_responses``)."""
+    if isinstance(mode, str) and mode:
+        from hermes_cli.config_providers import _canonical_api_mode
+
+        return _canonical_api_mode(mode)
+    return mode
 
 
 _API_MODE_WARNED: set[str] = set()

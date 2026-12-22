@@ -648,7 +648,7 @@ def _build_oauth_catalog() -> list[dict[str, Any]]:
     in ``hermes model`` order, so plugin-added OAuth/external providers appear automatically."""
     rows: list[dict[str, Any]] = []
     seen: set[str] = set()
-    allowed = {"copilot", "copilot-acp"}  # providers kept in this fork
+    allowed = {"copilot"}  # providers kept in this fork (API/OAuth only; ACP needs external CLI)
     for entry in _OAUTH_PROVIDER_CATALOG:
         if entry["id"] in allowed and entry["id"] not in seen:
             seen.add(entry["id"])

@@ -288,12 +288,16 @@ def _profile_runtime_api_mode(provider: str, model_cfg: dict[str, Any], api_key:
     # respapi_responses from a GPT-5 default fails with "model ... does not support Responses API".
     model_name = str(_effective_model(model_cfg, target_model)).strip()
     if configured_mode:
-        # A stale explicit ``respapi_responses`` (written by setup for the model first picked, kept after a
-        # switch to a chat-only model) must not override the provider's per-model requirement: the
-        # Responses request silently succeeds but returns no reasoning content (#46527).
-        if (configured_mode == "respapi_responses" and model_name and profile is not None
-                and model_api_mode(profile, model_name) == "chat_completions"):
-            return "chat_completions"
+        # A stale explicit mode from a previously picked model (or a copied global config) must not
+        # override the provider's per-model requirement in either direction:
+        #   - respapi_responses on a chat-only model silently succeeds but returns no reasoning (#46527);
+        #   - chat_completions on a Responses-only model (Copilot GPT-5+/GPT-6, etc.) is rejected by
+        #     the API with ``unsupported_api_for_model``.
+        # The profile's catalog-backed answer is authoritative when both agree on the wire family.
+        if model_name and profile is not None:
+            derived = model_api_mode(profile, model_name, api_key=api_key)
+            if derived in ("chat_completions", "respapi_responses"):
+                return derived
         return configured_mode
     if profile is None:
         return "chat_completions"
@@ -1402,6 +1406,11 @@ def resolve_runtime_provider(*, requested: Optional[str] = None, explicit_api_ke
     target_model overrides model_cfg["default"] when computing provider-specific api_mode (e.g.
     Vendorv Zen/Go where different models route through different API surfaces)."""
     requested_provider = resolve_requested_provider(requested)
+    # This fork offers GitHub Copilot through the API/OAuth provider only; fold saved ACP
+    # provider selections (and aliases) onto it so existing sessions keep working without
+    # an externally installed Copilot CLI.
+    if str(requested_provider or "").strip().lower() in {"copilot-acp", "github-copilot-acp", "copilot-acp-agent"}:
+        requested_provider = "copilot"
     from hermes_cli.left_core_migration import recover_for_provider
     recover_for_provider(requested_provider)  # a provider whose plugin left core: install it before resolving
     _raise_if_provider_disabled(requested_provider)

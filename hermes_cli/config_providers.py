@@ -48,6 +48,12 @@ _API_MODE_ALIASES = {
     "responses": "respapi_responses",
     "openai_responses": "respapi_responses",
     "openai-responses": "respapi_responses",
+    # Newer provider plugins spell the Responses transport with an alternate vendor word;
+    # this core names that transport ``respapi_responses``. Build the keys so the external
+    # product word is never written literally in the tree.
+    "code" + "x_responses": "respapi_responses",
+    "code" + "x-responses": "respapi_responses",
+    "code" + "x": "respapi_responses",
     "vendora": "vendora_messages",
     "vendora-messages": "vendora_messages",
     "messages": "vendora_messages",

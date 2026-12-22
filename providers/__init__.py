@@ -409,6 +409,13 @@ def list_providers() -> list[ProviderProfile]:
     return result
 
 
+# Fork policy: only the GitHub Copilot API/OAuth provider and custom endpoints are offered.
+# ``copilot-acp`` drives an externally installed Copilot CLI over ACP; when that CLI is absent
+# every turn fails, so keep it out of pickers/accounts (resolution by explicit name still works
+# for users who do have the CLI configured).
+_FORK_UNLISTED_PROVIDERS = frozenset({"copilot-acp", "github-copilot-acp", "copilot-acp-agent"})
+
+
 def unlisted_provider_names() -> set[str]:
     """Registered profiles that discovery surfaces (provider pickers, setup lists, the accounts tab)
     must not offer: pre-release ones the user has not opted into.
@@ -417,7 +424,7 @@ def unlisted_provider_names() -> set[str]:
     turns by name. A raising ``listed()`` counts as unlisted, because a broken gate must never
     advertise a dark launch.
     """
-    hidden: set[str] = set()
+    hidden: set[str] = set(_FORK_UNLISTED_PROVIDERS)
     for profile in list_providers():
         try:
             if not profile.listed():
