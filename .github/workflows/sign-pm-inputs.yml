@@ -64,7 +64,7 @@ jobs:
       VENDORP_SIGN_PROFILE: ${{ vars.VENDORP_SIGN_PROFILE }}
       VENDORP_SIGN_PUBLISHER: ${{ vars.VENDORP_SIGN_PUBLISHER }}
     steps:
-      - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
+      - uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
         with:
           ref: ${{ inputs.sha || github.sha }}
           persist-credentials: false
@@ -187,12 +187,12 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
+      - uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
         with:
           ref: main
 
       - name: Download updated signed-artifacts manifest
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: signed-artifacts-manifest
           path: ${{ runner.temp }}/signed-manifest
