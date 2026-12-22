@@ -1,0 +1,5 @@
+name: vendorac
+version: 1.0.0
+description: "OpenAI image generation backed by Qvendda/Respapi OAuth (gpt-image-2 via the native Respapi images/generations and images/edits endpoints). Saves generated images to $HERMES_HOME/cache/generated/images/."
+author: NousResearch
+kind: backend

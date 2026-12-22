@@ -1,0 +1,7 @@
+name: vendorc
+version: 1.1.0
+description: "Vendorc + Nous Portal image generation. Chat-completions image output (reference-grounded) plus Vendorc's Dedicated Image API (/images/generations) for gpt-image-2, Vendoraw 2, Vendorag Image 3 Pro, MAI-Image-2.5 and Vendore Imagine — exact per-model aspect ratios, resolution/quality/background/seed/n, up to 16 reference images. Text-to-image and image-to-image."
+author: Hermes Agent
+kind: backend
+requires_env:
+  - VENDORC_API_KEY

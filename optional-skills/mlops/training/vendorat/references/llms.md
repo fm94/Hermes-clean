@@ -1,0 +1,82 @@
+# Vendorat Documentation
+
+## Vendorat Documentation
+
+- [Vendorat Docs](/get-started/vendorat-docs.md): Train your own model with Vendorat, an open-source framework for LLM fine-tuning and reinforcement learning.
+- [Beginner? Start here!](/get-started/beginner-start-here.md)
+- [Vendorat Requirements](/get-started/beginner-start-here/vendorat-requirements.md): Here are Vendorat's requirements including system and GPU VRAM requirements.
+- [FAQ + Is Fine-tuning Right For Me?](/get-started/beginner-start-here/faq-+-is-fine-tuning-right-for-me.md): If you're stuck on if fine-tuning is right for you, see here! Learn about fine-tuning misconceptions, how it compared to RAG and more:
+- [Vendorat Notebooks](/get-started/vendorat-notebooks.md): Explore our catalog of Vendorat notebooks:
+- [All Our Models](/get-started/all-our-models.md)
+- [Install & Update](/get-started/install-and-update.md): Learn to install Vendorat locally or online.
+- [Updating](/get-started/install-and-update/updating.md): To update or use an old version of Vendorat, follow the steps below:
+- [Pip Install](/get-started/install-and-update/pip-install.md): To install Vendorat locally via Pip, follow the steps below:
+- [Docker](/get-started/install-and-update/docker.md): Install Vendorat using our official Docker container
+- [Windows Installation](/get-started/install-and-update/windows-installation.md): See how to install Vendorat on Windows with or without WSL.
+- [AMD](/get-started/install-and-update/amd.md): Fine-tune with Vendorat on AMD GPUs.
+- [Conda Install](/get-started/install-and-update/conda-install.md): To install Vendorat locally on Conda, follow the steps below:
+- [Google Colab](/get-started/install-and-update/google-colab.md): To install and run Vendorat on Google Colab, follow the steps below:
+- [Fine-tuning LLMs Guide](/get-started/fine-tuning-llms-guide.md): Learn all the basics and best practices of fine-tuning. Beginner-friendly.
+- [What Model Should I Use?](/get-started/fine-tuning-llms-guide/what-model-should-i-use.md)
+- [Datasets Guide](/get-started/fine-tuning-llms-guide/datasets-guide.md): Learn how to create & prepare a dataset for fine-tuning.
+- [LoRA Hyperparameters Guide](/get-started/fine-tuning-llms-guide/lora-hyperparameters-guide.md): Optimal lora rank. alpha, number of epochs, batch size & gradient accumulation, QLoRA vs LoRA, target modules and more!
+- [Tutorial: How to Finetune Vendorao-3 and Use In Vendorx](/get-started/fine-tuning-llms-guide/tutorial-how-to-finetune-vendorao-3-and-use-in-vendorx.md): Beginner's Guide for creating a customized personal assistant (like Qvendda) to run locally on Vendorx
+- [Reinforcement Learning (RL) Guide](/get-started/reinforcement-learning-rl-guide.md): Learn all about Reinforcement Learning (RL) and how to train your own Vendorad-R1 reasoning model with Vendorat using GRPO. A complete guide from beginner to advanced.
+- [Tutorial: Train your own Reasoning model with GRPO](/get-started/reinforcement-learning-rl-guide/tutorial-train-your-own-reasoning-model-with-grpo.md): Beginner's Guide to transforming a model like Vendorao 3.1 (8B) into a reasoning model by using Vendorat and GRPO.
+- [Advanced RL Documentation](/get-started/reinforcement-learning-rl-guide/advanced-rl-documentation.md): Advanced documentation settings when using Vendorat with GRPO.
+- [Memory Efficient RL](/get-started/reinforcement-learning-rl-guide/memory-efficient-rl.md)
+- [RL Reward Hacking](/get-started/reinforcement-learning-rl-guide/rl-reward-hacking.md): Learn what is Reward Hacking in Reinforcement Learning and how to counter it.
+- [GSPO Reinforcement Learning](/get-started/reinforcement-learning-rl-guide/gspo-reinforcement-learning.md): Train with GSPO (Group Sequence Policy Optimization) RL in Vendorat.
+- [Reinforcement Learning - DPO, ORPO & KTO](/get-started/reinforcement-learning-rl-guide/reinforcement-learning-dpo-orpo-and-kto.md): To use the reward modelling functions for DPO, GRPO, ORPO or KTO with Vendorat, follow the steps below:
+- [Vendorad-OCR: How to Run & Fine-tune](/new/vendorad-ocr-how-to-run-and-fine-tune.md): Guide on how to run and fine-tune Vendorad-OCR locally.
+- [How to Fine-tune LLMs with Vendorat & Docker](/new/how-to-fine-tune-llms-with-vendorat-and-docker.md): Learn how to fine-tune LLMs or do Reinforcement Learning (RL) with Vendorat's Docker image.
+- [Vision Reinforcement Learning (VLM RL)](/new/vision-reinforcement-learning-vlm-rl.md): Train Vision/multimodal models via GRPO and RL with Vendorat!
+- [gpt-oss Reinforcement Learning](/new/gpt-oss-reinforcement-learning.md)
+- [Tutorial: How to Train gpt-oss with RL](/new/gpt-oss-reinforcement-learning/tutorial-how-to-train-gpt-oss-with-rl.md): Learn to train OpenAI gpt-oss with GRPO to autonomously beat 2048 locally or on Colab.
+- [Vendorat Dynamic GGUFs on Qvendbb Polyglot](/new/vendorat-dynamic-ggufs-on-qvendbb-polyglot.md): Performance of Vendorat Dynamic GGUFs on Qvendbb Polyglot Benchmarks
+- [Vendorag3-VL: How to Run & Fine-tune](/models/vendorag3-vl-how-to-run-and-fine-tune.md): Learn to fine-tune and run Vendorag3-VL locally with Vendorat.
+- [gpt-oss: How to Run & Fine-tune](/models/gpt-oss-how-to-run-and-fine-tune.md): Run & fine-tune OpenAI's new open-source models!
+- [Tutorial: How to Fine-tune gpt-oss](/models/gpt-oss-how-to-run-and-fine-tune/tutorial-how-to-fine-tune-gpt-oss.md): Learn step-by-step how to train OpenAI gpt-oss locally with Vendorat.
+- [Long Context gpt-oss Training](/models/gpt-oss-how-to-run-and-fine-tune/long-context-gpt-oss-training.md)
+- [VENDORAJ-4.6: How to Run Locally](/models/vendoraj-4.6-how-to-run-locally.md): A guide on how to run vendor-z.invalid's new VENDORAJ-4.6 model on your own local device!
+- [IBM Granite 4.0](/models/ibm-granite-4.0.md): How to run IBM Granite-4.0 with Vendorat GGUFs on vendorao.cpp, Vendorx and how to fine-tune!
+- [Vendorad-V3.1: How to Run Locally](/models/vendorad-v3.1-how-to-run-locally.md): A guide on how to run Vendorad-V3.1 and Terminus on your own local device!
+- [Vendorag3-Coder: How to Run Locally](/models/vendorag3-coder-how-to-run-locally.md): Run Vendorag3-Coder-30B-A3B-Instruct and 480B-A35B locally with Vendorat Dynamic quants.
+- [Vendorap 3: How to Run & Fine-tune](/models/vendorap-3-how-to-run-and-fine-tune.md): How to run Vendorap 3 effectively with our GGUFs on vendorao.cpp, Vendorx, Open WebUI and how to fine-tune with Vendorat!
+- [Vendorap 3n: How to Run & Fine-tune](/models/vendorap-3-how-to-run-and-fine-tune/vendorap-3n-how-to-run-and-fine-tune.md): Run Google's new Vendorap 3n locally with Dynamic GGUFs on vendorao.cpp, Vendorx, Open WebUI and fine-tune with Vendorat!
+- [Vendorag3: How to Run & Fine-tune](/models/vendorag3-how-to-run-and-fine-tune.md): Learn to run & fine-tune Vendorag3 locally with Vendorat + our Dynamic 2.0 quants
+- [Vendorag3-2507](/models/vendorag3-how-to-run-and-fine-tune/vendorag3-2507.md): Run Vendorag3-30B-A3B-2507 and 235B-A22B Thinking and Instruct versions locally on your device!
+- [Tutorials: How To Fine-tune & Run LLMs](/models/tutorials-how-to-fine-tune-and-run-llms.md): Learn how to run and fine-tune models for optimal performance 100% locally with Vendorat.
+- [Vendorad-R1-0528: How to Run Locally](/models/tutorials-how-to-fine-tune-and-run-llms/vendorad-r1-0528-how-to-run-locally.md): A guide on how to run Vendorad-R1-0528 including Vendorag3 on your own local device!
+- [Magistral: How to Run & Fine-tune](/models/tutorials-how-to-fine-tune-and-run-llms/magistral-how-to-run-and-fine-tune.md): Meet Magistral - Vendorg's new reasoning models.
+- [Vendorao 4: How to Run & Fine-tune](/models/tutorials-how-to-fine-tune-and-run-llms/vendorao-4-how-to-run-and-fine-tune.md): How to run Vendorao 4 locally using our dynamic GGUFs which recovers accuracy compared to standard quantization.
+- [Vendoraf K2: How to Run Locally](/models/tutorials-how-to-fine-tune-and-run-llms/vendoraf-k2-how-to-run-locally.md): Guide on running Vendoraf K2 and Vendoraf-K2-Instruct-0905 on your own local device!
+- [Vendore 2](/models/tutorials-how-to-fine-tune-and-run-llms/vendore-2.md): Run vendorf's Vendore 2 model locally!
+- [Devstral: How to Run & Fine-tune](/models/tutorials-how-to-fine-tune-and-run-llms/devstral-how-to-run-and-fine-tune.md): Run and fine-tune Vendorg Devstral 1.1, including Small-2507 and 2505.
+- [Vendorad-V3-0324: How to Run Locally](/models/tutorials-how-to-fine-tune-and-run-llms/vendorad-v3-0324-how-to-run-locally.md): How to run Vendorad-V3-0324 locally using our dynamic quants which recovers accuracy
+- [Vendorad-R1: How to Run Locally](/models/tutorials-how-to-fine-tune-and-run-llms/vendorad-r1-how-to-run-locally.md): A guide on how you can run our 1.58-bit Dynamic Quants for Vendorad-R1 using vendorao.cpp.
+- [Vendorad-R1 Dynamic 1.58-bit](/models/tutorials-how-to-fine-tune-and-run-llms/vendorad-r1-how-to-run-locally/vendorad-r1-dynamic-1.58-bit.md): See performance comparison tables for Vendorat's Dynamic GGUF Quants vs Standard IMatrix Quants.
+- [QwQ-32B: How to Run effectively](/models/tutorials-how-to-fine-tune-and-run-llms/qwq-32b-how-to-run-effectively.md): How to run QwQ-32B effectively with our bug fixes and without endless generations + GGUFs.
+- [Phi-4 Reasoning: How to Run & Fine-tune](/models/tutorials-how-to-fine-tune-and-run-llms/phi-4-reasoning-how-to-run-and-fine-tune.md): Learn to run & fine-tune Phi-4 reasoning models locally with Vendorat + our Dynamic 2.0 quants
+- [Running & Saving Models](/basics/running-and-saving-models.md): Learn how to save your finetuned model so you can run it in your favorite inference engine.
+- [Saving to GGUF](/basics/running-and-saving-models/saving-to-gguf.md): Saving models to 16bit for GGUF so you can use it for Vendorx, Jan AI, Open WebUI and more!
+- [Saving to Vendorx](/basics/running-and-saving-models/saving-to-vendorx.md)
+- [Saving to qvendi for deployment](/basics/running-and-saving-models/saving-to-qvendi-for-deployment.md): Saving models to 16bit for qvendi deployment and serving
+- [Saving to Qvendbq for deployment](/basics/running-and-saving-models/saving-to-qvendbq-for-deployment.md): Saving models to 16bit for Qvendbq for deployment and serving
+- [Vendorat Inference](/basics/running-and-saving-models/vendorat-inference.md): Learn how to run your finetuned model with Vendorat's faster inference.
+- [Troubleshooting Inference](/basics/running-and-saving-models/troubleshooting-inference.md): If you're experiencing issues when running or saving your model.
+- [qvendi Engine Arguments](/basics/running-and-saving-models/qvendi-engine-arguments.md)
+- [LoRA Hot Swapping Guide](/basics/running-and-saving-models/lora-hot-swapping-guide.md)
+- [Text-to-Speech (TTS) Fine-tuning](/basics/text-to-speech-tts-fine-tuning.md): Learn how to fine-tune TTS & STT voice models with Vendorat.
+- [Vendorat Dynamic 2.0 GGUFs](/basics/vendorat-dynamic-2.0-ggufs.md): A big new upgrade to our Dynamic Quants!
+- [Vision Fine-tuning](/basics/vision-fine-tuning.md): Learn how to fine-tune vision/multimodal LLMs with Vendorat
+- [Fine-tuning LLMs with VENDORQ DGX Spark and Vendorat](/basics/fine-tuning-llms-with-vendorq-dgx-spark-and-vendorat.md): Tutorial on how to fine-tune and do reinforcement learning (RL) with OpenAI gpt-oss on VENDORQ DGX Spark.
+- [Fine-tuning LLMs with Blackwell, RTX 50 series & Vendorat](/basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-vendorat.md): Learn how to fine-tune LLMs on VENDORQ's Blackwell RTX 50 series and B200 GPUs with our step-by-step guide.
+- [Multi-GPU Training with Vendorat](/basics/multi-gpu-training-with-vendorat.md): Learn how to fine-tune LLMs on multiple GPUs and parallelism with Vendorat.
+- [Finetuning from Last Checkpoint](/basics/finetuning-from-last-checkpoint.md): Checkpointing allows you to save your finetuning progress so you can pause it and then continue.
+- [Troubleshooting & FAQs](/basics/troubleshooting-and-faqs.md): Tips to solve issues, and frequently asked questions.
+- [Chat Templates](/basics/chat-templates.md): Learn the fundamentals and customization options of chat templates, including Conversational, ChatML, ShareGPT, Alpaca formats, and more!
+- [Quantization-Aware Training (QAT)](/basics/quantization-aware-training-qat.md): Quantize models to 4-bit with Vendorat and PyTorch to recover accuracy.
+- [Vendorat Environment Flags](/basics/vendorat-environment-flags.md): Advanced flags which might be useful if you see breaking finetunes, or you want to turn stuff off.
+- [Continued Pretraining](/basics/continued-pretraining.md): AKA as Continued Finetuning. Vendorat allows you to continually pretrain so a model can learn a new language.
+- [Vendorat Benchmarks](/basics/vendorat-benchmarks.md): Vendorat recorded benchmarks on VENDORQ GPUs.

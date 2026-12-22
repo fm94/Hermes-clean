@@ -1,0 +1,31 @@
+export const jaUpdateWait = {
+  preflightHeading: (count: number) => `${count} のアクティブなタスクがです`,
+  preflightBody:
+    'のがでされることはありませんすぐをするとをってからします',
+  preflightErrorHeading: 'アクティブなタスクをできませんでした',
+  retryCheck: '',
+  updateWhenIdle: 'に',
+  waitingTitle: 'のがするのをっています',
+  waitingBody: 'のはされませんすべてするとがにされます',
+  waitingCountdown: (remaining: string) => `ウィンドウ: り ${remaining}`,
+  waitingForAnswer: 'あなたのち',
+  openChat: 'チャットをく',
+  continueInBackground: 'バックグラウンドで',
+  cancelUpdate: 'をキャンセル',
+  cancelling: 'キャンセル…',
+  cancelUnavailable: 'のがすでにまっているためキャンセルできません',
+  forceAction: 'をしてすぐ',
+  forceConfirmTitle: 'のをしてすぐしますか',
+  forceConfirmBody: (count: number) =>
+    `${count} のタスクをしバックエンドをすぐにします`,
+  forceConfirmAction: 'してすぐ',
+  forcing: 'のをしています…',
+  keepWaiting: 'をける',
+  pillHint: (count: number) => (count > 0 ? ` · ${count}` : ''),
+  pillTooltip: (count: number) => `バックエンドは ${count} のを — クリックして`,
+  kindChat: 'のチャット',
+  kindRoutine: 'のルーチン',
+  kindSubagent: 'サブエージェント',
+  kindProcess: 'バックグラウンドコマンド',
+  kindWork: 'アクティブなタスク'
+}

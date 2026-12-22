@@ -1,0 +1,7 @@
+name: browser-vendoraa
+version: 1.0.0
+description: "Vendoraa (https://redacted.invalid) cloud browser backend. Requires VENDORAA_API_KEY. Distinct from the vendoraa WEB search/extract plugin — the two share an API key but operate on different endpoints."
+author: NousResearch
+kind: backend
+provides_browser_providers:
+  - vendoraa

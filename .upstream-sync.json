@@ -1,0 +1,5 @@
+{
+  "upstream_url": "https://github.com/NousResearch/hermes-agent.git",
+  "base_commit": "0ce8cd7912a0c270cd4f9327d3ed0bf535451175",
+  "note": "Upstream commit this single-commit snapshot was last synchronised with (scripts/upstream_sync.py)."
+}

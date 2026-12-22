@@ -1,0 +1,60 @@
+import type { TranslationOverride } from '@hermes/shared/i18n'
+
+import type { Translations } from './types'
+
+// The in-app browser pane's copy (`preview.web`), composed by ja.ts.
+export const jaPreviewWeb: TranslationOverride<Translations['preview']['web']> = {
+  embeddedPreviewHint: 'めみプレビューをしないサイトもありますのページをブラウザーのタブでいてください',
+  appFailedToBoot: 'プレビューアプリのにしました',
+  serverNotFound: 'サーバーがつかりません',
+  remoteLoopback:
+    'このアドレスはエージェントをしているマシンをしておりこのマシンではありませんブラウザペインはページをローカルでみむためリモートのサーバーにはポートかなホストがです',
+  failedToLoad: 'プレビューのみみにしました',
+  tryAgain: '',
+  restarting: 'Hermes を...',
+  askRestart: 'Hermes にサーバーのを',
+  lookingRestart: taskId => `Hermes はするプレビューサーバーをです (${taskId})`,
+  restartingTitle: 'プレビューサーバーを',
+  restartingMessage: 'Hermes はバックグラウンドでですはプレビューコンソールでしてください',
+  startRestartFailed: message => `サーバーをできませんでした: ${message}`,
+  restartFailed: 'サーバーのにしました',
+  hideConsole: 'プレビューコンソールを',
+  showConsole: 'プレビューコンソールを',
+  hideDevTools: 'プレビュー DevTools を',
+  openDevTools: 'プレビュー DevTools をく',
+  goBack: 'る',
+  goForward: 'む',
+  reload: 'ページをみみ',
+  address: 'アドレス',
+  addressPlaceholder: 'アドレスを',
+  blankPageBody: 'のアドレスにするかHermes にページをくようんでください',
+  finishedRestarting: message => `Hermes がプレビューサーバーのをしました${message ? `: ${message}` : ''}`,
+  failedRestarting: message => `サーバーのにしました: ${message}`,
+  unknownError: 'なエラー',
+  restartedTitle: 'プレビューサーバーがしました',
+  reloadingNow: 'プレビューをみみです',
+  restartFailedTitle: 'プレビューのにしました',
+  restartFailedMessage: 'Hermes がサーバーをできませんでした',
+  stillWorking:
+    'Hermes はまだですがのがまだいていませんサーバーコマンドがフォアグラウンドでされているがあります',
+  workspaceReloading: 'ワークスペースがされプレビューをみみ',
+  fileChanged: url => `ファイルがされプレビューをみみ: ${url}`,
+  filesChanged: (count, url) => `${count} のファイルがされプレビューをみみ: ${url}`,
+  watchFailed: message => `プレビューファイルをできませんでした: ${message}`,
+  moduleMimeDescription:
+    'モジュールスクリプトがった MIME タイプでされていますファイルサーバーがプロジェクトのサーバーのわりに Vite/React アプリをしていることをします',
+  loadFailedConsole: (code, message) => `みみにしました${code ? ` (${code})` : ''}: ${message}`,
+  unreachableDescription: 'プレビューページにできませんでした',
+  openTarget: url => `${url} をく`,
+  fallbackTitle: 'プレビュー',
+  vaultFill: 'みのログインを',
+  vaultTitle: site => `${site} のみログイン`,
+  vaultLoading: 'みのログインをみみ…',
+  vaultEmpty: 'このサイトのみログインはありません',
+  vaultUnlock: name => `${name} のロックを`,
+  vaultOpenSettings: 'ボールトのをく',
+  vaultFilled: label => `${label} をしましたフォームをしてからサインインしてください`,
+  vaultFillFailed: 'ログインをできませんでした',
+  vaultLoadFailed: 'みのログインをみめませんでした',
+  vaultPageNotReady: 'ページをみみですしてからしてください'
+}

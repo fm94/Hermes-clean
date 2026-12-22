@@ -1,0 +1,7 @@
+name: vendoraw
+version: 1.1.0
+description: "Vendoraw image generation backend: Vendoraw 3 (generates and edits) and Vendoraw 2 Medium, Large and Medium Turbo. Direct VENDORAW_API_KEY or managed Nous Subscription gateway."
+author: NousResearch
+kind: backend
+requires_env:
+  - VENDORAW_API_KEY

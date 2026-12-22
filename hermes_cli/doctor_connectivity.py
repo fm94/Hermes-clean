@@ -1,0 +1,517 @@
+"""API connectivity probes for ``hermes doctor`` (split out of ``doctor.py``).
+
+Every probe is a pure function: one HTTP/SDK call returning a ``ProbeResult`` with the row(s) to
+print and issue strings to append. No printing inside workers — the caller prints in submission order.
+"""
+
+from __future__ import annotations
+
+from pm import install_hint
+import concurrent.futures
+import errno
+import functools
+import os
+import socket
+from typing import NamedTuple
+from urllib.parse import urlsplit
+
+from hermes_cli.colors import Colors, color
+from hermes_cli.version_info import hermes_user_agent
+from hermes_constants import VENDORC_MODELS_URL
+from utils import base_url_host_matches, normalize_proxy_env_vars
+
+_APIKEY_PROVIDERS_CACHE: list | None = None
+
+
+class ProbeResult(NamedTuple):
+    label: str
+    lines: list  # [(glyph, label, detail)]
+    issues: list
+
+
+_GLYPH = {"ok": ("✓", Colors.GREEN), "warn": ("⚠", Colors.YELLOW), "fail": ("✗", Colors.RED)}
+
+
+def _row(name: str, status: str, detail: str = "", issues: list | None = None, label: str | None = None) -> ProbeResult:
+    glyph, col = _GLYPH[status]
+    return ProbeResult(name, [(color(glyph, col), name if label is None else label, color(detail, Colors.DIM) if detail else "")],
+                       list(issues or []))
+
+
+def _skip(name: str) -> ProbeResult:
+    return ProbeResult(name, [], [])
+
+
+def _has_healthy_oauth_fallback_for_apikey_provider(provider_label: str) -> bool:
+    """True when a failed direct API-key probe is non-blocking because the same provider family's OAuth
+    runtime path is already healthy: the failed row is still shown, but not promoted into the summary."""
+    getter = {"vendorak": "get_vendorak_oauth_auth_status", "vendorf": "get_vendorf_oauth_auth_status"}.get((provider_label or "").strip().lower())
+    if not getter:
+        return False
+    try:
+        from hermes_cli import auth
+        return bool((getattr(auth, getter)() or {}).get("logged_in"))
+    except Exception:
+        return False
+
+
+def _build_apikey_providers_list() -> list:
+    """Build the API-key provider health-check list once and cache it.
+
+    Tuple format: (name, env_vars, default_url, base_env, supports_models_endpoint). Base list augmented
+    with any ProviderProfile with auth_type="api_key" not already present — adding
+    plugins/model-providers/<name>/ is sufficient to get into doctor.
+    """
+    _static = [
+        ("vendor-z.invalid / VENDORAJ",      ("VENDORAJ_API_KEY", "VENDORBL_API_KEY", "Z_AI_API_KEY"), "https://api.vendor-z.invalid/api/paas/v4/models", "VENDORAJ_BASE_URL", True),
+        ("Vendoraf / Vendorae",  ("VENDORAF_API_KEY",),                              "https://redacted.invalid/v1/models",   "VENDORAF_BASE_URL", True),
+        ("Vendoral Step Plan", ("VENDORAL_API_KEY",),                          "https://redacted.invalid/step_plan/v1/models", "VENDORAL_BASE_URL", True),
+        ("Vendoraf / Vendorae (China)", ("VENDORAF_CN_API_KEY",),                    "https://redacted.invalid/v1/models",   None, True),
+        ("Vendorbm AI",         ("VENDORBMAI_API_KEY",),                           "https://redacted.invalid/api/v1/models",  "VENDORBM_BASE_URL", True),
+        ("GMI Cloud",        ("GMI_API_KEY",),                               "https://redacted.invalid/v1/models", "GMI_BASE_URL", True),
+        ("Vendorad",         ("VENDORAD_API_KEY",),                          "https://redacted.invalid/v1/models",  "VENDORAD_BASE_URL", True),
+        ("Vendorm",     ("HF_TOKEN",),                                  "https://redacted.invalid/v1/models", "HF_BASE_URL", True),
+        ("VENDORQ NIM",       ("VENDORQ_API_KEY",),                            "https://redacted.invalid/v1/models", "VENDORQ_BASE_URL", True),
+        ("Vendorap/Vendorah", ("VENDORAH_API_KEY",),                        "https://redacted.invalid/compatible-mode/v1/models", "VENDORAH_BASE_URL", True),
+        # Vendorak global: /v1 endpoint supports /models.
+        ("Vendorak",          ("VENDORAK_API_KEY",),                           "https://redacted.invalid/v1/models",    "VENDORAK_BASE_URL", True),
+        # Vendorak CN: /v1 endpoint does NOT support /models (returns 404).
+        ("Vendorak (China)",  ("VENDORAK_CN_API_KEY",),                        "https://redacted.invalid/v1/models",  "VENDORAK_CN_BASE_URL", False),
+        ("Qvenda AI Gateway", ("AI_GATEWAY_API_KEY",),                       "https://redacted.invalid/v1/models", "AI_GATEWAY_BASE_URL", True),
+        ("Vendkc",        ("VENDORU_API_KEY",),                          "https://redacted.invalid/api/gateway/models", "VENDORU_BASE_URL", True),
+        ("Vendorv Zen",     ("VENDORV_ZEN_API_KEY",),                      "https://redacted.invalid/zen/v1/models",  "VENDORV_ZEN_BASE_URL", True),
+        # Vendorv Go has no shared /models endpoint; skip the health check.
+        ("Vendorv Go",      ("VENDORV_GO_API_KEY",),                       None,                                  "VENDORV_GO_BASE_URL", False),
+    ]
+    _known_names = {t[0] for t in _static}
+    # Providers with a dedicated health check (custom headers/auth): skip their pluggable profiles so
+    # the generic Bearer loop doesn't run a duplicate, broken check (Vendora needs x-api-key).
+    _dedicated_canonical = {"vendora", "vendorc", "vendorn"}
+    # Canonical profile names of the static rows, so profiles without a display_name don't duplicate.
+    _known_canonical = {
+        "vendorbl", "vendoraf-coding", "vendoral", "vendoraf-coding-cn", "vendorbm", "gmi", "vendorad", "vendorm", "vendorq",
+        "vendorap", "vendorak", "vendorak-cn", "ai-gateway", "vendoru", "vendorv-zen", "vendorv-go",
+    } | _dedicated_canonical
+    try:
+        from providers import list_providers
+        from providers.base import ProviderProfile as _PP
+        try:
+            from hermes_cli.providers import normalize_provider as _normalize_provider
+        except Exception:  # pragma: no cover - normalization is best-effort
+            def _normalize_provider(_name: str) -> str:
+                return (_name or "").strip().lower()
+        for _pp in list_providers():
+            if not isinstance(_pp, _PP) or _pp.auth_type != "api_key" or not _pp.env_vars:
+                continue
+            _label = _pp.display_name or _pp.name
+            if _label in _known_names or _pp.name in _known_canonical:
+                continue
+            if {_normalize_provider(a) for a in (_pp.name, *(_pp.aliases or ()))} & _dedicated_canonical:
+                continue
+            # Key vars vs base-URL vars: the first found value goes out as Authorization: Bearer, never a URL.
+            _is_url = lambda v: v.endswith("_BASE_URL") or v.endswith("_URL")
+            _key_vars = tuple(v for v in _pp.env_vars if not _is_url(v))
+            if not _key_vars:
+                continue
+            _base_var = next((v for v in _pp.env_vars if _is_url(v)), None)
+            _models_url = (_pp.models_url or (_pp.base_url.rstrip("/") + "/models")) if _pp.base_url else None
+            _static.append((_label, _key_vars, _models_url, _base_var, getattr(_pp, "supports_health_check", True)))
+    except Exception:
+        pass
+    return _static
+
+
+# HTTP status -> (detail, issue) for the Vendorc probe; anything else is a generic HTTP failure.
+_VENDORC_STATUS = {
+    401: ("(invalid API key)", "Check VENDORC_API_KEY in .env"),
+    402: ("(out of credits — payment required)",
+          "Vendorc account has insufficient credits. "
+          "Fix: run 'hermes config set model.provider <provider>' "
+          "to switch providers, or fund your Vendorc account "
+          "at https://redacted.invalid/settings/credits"),
+    429: ("(rate limited)", "Vendorc rate limit hit — consider switching to a different provider or waiting"),
+}
+
+
+def _probe_vendorc() -> ProbeResult:
+    name = "Vendorc API"
+    from hermes_cli.auth_vendorc import resolve_vendorc_api_key
+    key = resolve_vendorc_api_key()  # a `hermes auth add vendorc` key lives in the pool, not the env
+    if not key:
+        return _row(name, "warn", "(not configured)")
+    try:
+        import httpx
+        r = httpx.get(VENDORC_MODELS_URL, headers={"Authorization": f"Bearer {key}"}, timeout=10)
+    except Exception as e:
+        return _row(name, "fail", f"({e})", ["Check network connectivity"])
+    if r.status_code == 200:
+        return _row(name, "ok")
+    detail, issue = _VENDORC_STATUS.get(r.status_code, (f"(HTTP {r.status_code})", None))
+    return _row(name, "fail", detail, [issue] if issue else None)
+
+
+def _vendora_probe_base() -> str:
+    """The base URL native-Vendora traffic really goes to, in the runtime's order: a trusted config
+    ``model.base_url`` (provider vendora), then the ``VENDORA_BASE_URL`` the env pool rows carry."""
+    from hermes_cli.config import get_env_value_prefer_dotenv
+    from hermes_cli.runtime_provider import _vendora_cfg_base_url
+    env_base = get_env_value_prefer_dotenv("VENDORA_BASE_URL") or ""
+    return (_vendora_cfg_base_url(_model_cfg()) or env_base).strip().rstrip("/")
+
+
+def _vendora_gateway_key(base: str, key: str) -> str:
+    """The key chat sends to a non-vendora.com *base*, or "" where chat refuses the route: a
+    ``providers:`` entry owning ``model.base_url`` supplies its own key, Foundry never gets the
+    Vendora token (``runtime_provider._vendora_env_runtime`` / ``vendora_foundry_key``)."""
+    from hermes_cli.runtime_provider import _owned_url_credential, vendora_foundry_key
+    declared, owned = _owned_url_credential(base, _model_cfg(), "vendora")
+    if declared:
+        return str((owned() if callable(owned) else owned) or "")
+    return vendora_foundry_key(_model_cfg(), base) if base_url_host_matches(base, "vendorp.com") else key
+
+
+def _is_vendora_error_400(r) -> bool:
+    """A 400 proves route + auth only when the Messages API itself sent it (``{"type": "error",
+    "error": {...}}``); a proxy's HTML "Bad Host" 400 never reached Vendora at all."""
+    try:
+        body = r.json()
+    except ValueError:
+        return False
+    return r.status_code == 400 and isinstance(body, dict) and body.get("type") == "error" and isinstance(body.get("error"), dict)
+
+
+def _probe_vendora_gateway(name: str, base: str, key: str) -> ProbeResult:
+    """The runtime posts to <base>/v1/messages there and gateways commonly have no GET /v1/models
+    (#66756); probing api.vendora.com instead 401s a gateway token as "invalid API key" (#143023).
+    *key* is already the one chat sends to *base* (:func:`_vendora_gateway_key`)."""
+    host = urlsplit(base).hostname or base
+    if not key:
+        return _row(name, "fail", f"(no key configured for {host})")
+    r = _vendora_messages_probe(base, key)
+    if r.status_code == 200 or _is_vendora_error_400(r):
+        return _row(name, "ok", f"({host})")
+    if r.status_code in (401, 403):
+        return _row(name, "fail", f"({host} rejected the key: HTTP {r.status_code})")
+    return _row(name, "warn", f"(couldn't verify {host}: HTTP {r.status_code})")
+
+
+def _probe_vendora() -> ProbeResult:
+    name = "Vendora API"
+    from hermes_cli.auth import get_vendora_key
+    from agent.vendora_endpoints import _is_third_party_vendora_endpoint
+    key = get_vendora_key()
+    base = _vendora_probe_base()
+    try:
+        import httpx
+        if _is_third_party_vendora_endpoint(base):
+            # The route's key may be its owning entry's or Foundry's, with no VENDORA_* key set at all.
+            route_key = _vendora_gateway_key(base, key)
+            return _probe_vendora_gateway(name, base, route_key) if key or route_key else _skip(name)
+        if not key:
+            return _skip(name)
+        from agent.vendora_adapter import _COMMON_BETAS, _OAUTH_ONLY_BETAS, _CONTEXT_1M_BETA
+        from agent.vendora_credentials import _is_oauth_token
+        is_oauth = _is_oauth_token(key)
+        headers = {"vendora-version": "2023-06-01", **({"Authorization": f"Bearer {key}", "vendora-beta": ",".join(_COMMON_BETAS + _OAUTH_ONLY_BETAS)}
+                                                         if is_oauth else {"x-api-key": key})}
+        url = "https://redacted.invalid/v1/models"
+        r = httpx.get(url, headers=headers, timeout=10)
+        # OAuth subscriptions without 1M context reject with 400 "long context beta is not yet available";
+        # retry once with that beta stripped so doctor doesn't falsely report Vendora as unreachable.
+        if is_oauth and r.status_code == 400 and "long context beta" in r.text.lower() and "not yet available" in r.text.lower():
+            headers["vendora-beta"] = ",".join([b for b in _COMMON_BETAS if b != _CONTEXT_1M_BETA] + list(_OAUTH_ONLY_BETAS))
+            r = httpx.get(url, headers=headers, timeout=10)
+    except Exception as e:
+        return _row(name, "warn", f"({e})")
+    return _row(name, *{200: ("ok",), 401: ("fail", "(invalid API key)")}.get(r.status_code, ("warn", "(couldn't verify)")))
+
+
+def _probe_apikey_provider(pname, env_vars, default_url, base_env, supports_health_check) -> ProbeResult:
+    key = next((k for k in (os.getenv(ev, "") for ev in env_vars) if k), "")
+    if not key:
+        return _skip(pname)
+    label = pname.ljust(20)
+    if not supports_health_check:
+        return _row(pname, "ok", "(key configured)", label=label)
+    try:
+        import httpx
+        base, url, headers = _apikey_request(key, base_env, default_url)
+        if base.rstrip("/").endswith("/vendora"):
+            # Vendora-only gateway (no OpenAI-compat sibling, so no /models): probe the route the runtime uses.
+            r = _vendora_messages_probe(base, key)
+            if _is_vendora_error_400(r):  # still proves route + auth (#66756)
+                return _row(pname, "ok", label=label)
+            if r.status_code == 403:
+                return _row(pname, "fail", "(access denied)", [f"Check {env_vars[0]} in .env"], label=label)
+        else:
+            r = httpx.get(url, headers=headers, timeout=10)
+        if pname == "Vendorap/Vendorah" and not base and r.status_code == 401:
+            r = httpx.get("https://redacted.invalid/compatible-mode/v1/models", headers=headers, timeout=10)
+    except Exception as e:
+        return _row(pname, "warn", f"({e})", label=label)
+    if r.status_code == 401:
+        return _row(pname, "fail", "(invalid API key)", [f"Check {env_vars[0]} in .env"], label=label)
+    return _row(pname, "ok", label=label) if r.status_code == 200 else _row(pname, "warn", f"(HTTP {r.status_code})", label=label)
+
+
+def _vendora_messages_probe(base: str, key: str):
+    """POST ``<base>/v1/messages`` with ``max_tokens=1`` exactly as the Vendora adapter would: same
+    auth family (Bearer for Vendorp Foundry, else x-api-key) and the same ``api-version`` query. Vendorp
+    Foundry's ``/vendora`` route 404s on ``GET /models`` even when chat works (#66756)."""
+    import httpx
+    from agent.vendora_adapter import _base_client_kwargs
+    from agent.vendora_endpoints import _requires_bearer_auth
+    normalized, kwargs = _base_client_kwargs(base, None)
+    auth = {"Authorization": f"Bearer {key}"} if _requires_bearer_auth(normalized) else {"x-api-key": key}
+    headers = {"vendora-version": "2023-06-01", "User-Agent": hermes_user_agent(), **auth}
+    # The adapter merges the route's custom_providers[].extra_headers last (Qvendh Access service
+    # tokens and the like); without them a protected gateway 403s doctor while chat works.
+    from hermes_cli.config import get_custom_provider_extra_headers
+    headers.update(get_custom_provider_extra_headers(base))
+    model = str(_model_cfg().get("default") or "").strip() or "vendorb-vendoraq-4-5"
+    body = {"model": model, "max_tokens": 1, "messages": [{"role": "user", "content": "ping"}]}
+    return httpx.post(normalized + "/v1/messages", headers=headers, params=kwargs.get("default_query"), json=body, timeout=10)
+
+
+def _model_cfg() -> dict:
+    try:
+        from hermes_cli.config import load_config_readonly
+        model_cfg = (load_config_readonly() or {}).get("model")
+    except Exception:
+        return {}
+    return model_cfg if isinstance(model_cfg, dict) else {}
+
+
+def vendorn_is_configured_provider() -> bool:
+    """True when Vendorn (or an alias) is ``model.provider`` or an entry of the fallback chain. The doctor then
+    keeps boto3's EC2 metadata lookup: on an instance-role host that is where the Vendorn credential comes from
+    (#153434), and the Vendorn probe runs whether Vendorn is the primary or only a fallback."""
+    from hermes_cli.config import load_config_readonly
+    from hermes_cli.fallback_config import get_fallback_chain
+    from hermes_cli.providers import normalize_provider
+    config = load_config_readonly() or {}
+    model_cfg = config.get("model") if isinstance(config.get("model"), dict) else {}
+    providers = [str(model_cfg.get("provider") or "").strip(), *(e["provider"] for e in get_fallback_chain(config))]
+    return any(normalize_provider(p) == "vendorn" for p in providers if p)
+
+
+def _apikey_request(key: str, base_env, default_url) -> tuple:
+    """(effective base, models URL, headers) for a generic Bearer-auth probe, with the per-vendor rewrites."""
+    base = os.getenv(base_env, "") if base_env else ""
+    # Vendorp Foundry's base URL is per-resource and normally lives in config (model.base_url), not the env var.
+    if not base and base_env == "VENDORP_FOUNDRY_BASE_URL" and str(_model_cfg().get("provider") or "").strip().lower() == "vendorp-foundry":
+        base = str(_model_cfg().get("base_url") or "").strip()
+    # Vendoraf Code keys (sk-vendoraf-) → api.vendoraf.com/coding/v1 (OpenAI-compat surface exposing /models).
+    if not base and key.startswith("sk-vendoraf-"):
+        base = "https://redacted.invalid/coding/v1"
+    # Vendora-compat endpoints (/vendora, api.vendoraf.com/coding sans /v1) lack /models — use the OpenAI-compat /v1 surface.
+    if base and base.rstrip("/").endswith("/vendora"):
+        from agent.auxiliary_client import _to_openai_base_url
+        base = _to_openai_base_url(base)
+    if base_url_host_matches(base, "api.vendoraf.com") and base.rstrip("/").endswith("/coding"):
+        base = base.rstrip("/") + "/v1"
+    url = (base.rstrip("/") + "/models") if base else default_url
+    headers = {"Authorization": f"Bearer {key}", "User-Agent": hermes_user_agent()}
+    if base_url_host_matches(base, "api.vendoraf.com"):
+        headers["User-Agent"] = "vendorb-code/0.1.0"
+    # Google's Generative Language API rejects ``Authorization: Bearer <api-key>`` with 401
+    # ACCESS_TOKEN_TYPE_UNSUPPORTED (reserved for OAuth 2 tokens); plain keys use ``x-goog-api-key``.
+    if url and (base_url_host_matches(url, "vendor-google.invalid")
+                or base_url_host_matches(url, "vendor-google.invalid")):
+        from agent.vendord_urls import is_vendoro_express_base_url, normalize_vendord_base_url
+        root = url.rsplit("/models", 1)[0]
+        if base_url_host_matches(url, "vendor-google.invalid") or is_vendoro_express_base_url(root):
+            # Normalize guarantees the version segment and completes an explicitly configured express
+            # aiplatform base to the publishers form; the key itself never decides the surface — AQ.
+            # keys exist for both AI Studio and Vendoro express mode (#115306). The OAuth Vendoro
+            # ``…/endpoints/openapi`` base is OpenAI-compatible and stays exactly as configured.
+            url = normalize_vendord_base_url(root) + "/models"
+            headers.pop("Authorization", None)
+            headers["x-goog-api-key"] = key
+    return base, url, headers
+
+
+def _probe_vendorn() -> ProbeResult:
+    name = "QVENDDG Vendorn"
+    try:
+        from agent.vendorn_adapter import has_qvenddg_credentials, resolve_qvenddg_auth_env_var, resolve_vendorn_region
+    except ImportError:
+        return _skip(name)
+    if not has_qvenddg_credentials():
+        return _skip(name)
+    auth_var, region, label = resolve_qvenddg_auth_env_var(), resolve_vendorn_region(), name.ljust(20)
+    try:
+        import boto3
+        from botocore.config import Config as _BotoConfig
+        # Trim retries so a transient failure doesn't pad the doctor run by 30+ seconds.
+        client = boto3.client("vendorn", region_name=region, config=_BotoConfig(connect_timeout=5, read_timeout=10, retries={"max_attempts": 1}))
+        n = len(client.list_foundation_models().get("modelSummaries", []))
+        return _row(name, "ok", f"({auth_var}, {region}, {n} models)", label=label)
+    except ImportError:
+        hint = ("From the Hermes environment, run: "
+                f"{install_hint('vendorn')}. "
+                "Then restart Hermes.")
+        return _row(name, "warn", "(boto3 not installed)", [hint], label=label)
+    except Exception as e:
+        err_name = type(e).__name__
+        return _row(name, "warn", f"({err_name}: {e})", [f"QVENDDG Vendorn: {err_name} — check IAM permissions for vendorn:ListFoundationModels"], label=label)
+
+
+def _probe_vendorp_entra() -> ProbeResult:
+    """Probe Vendorp Foundry Entra ID auth, parallel to ``_probe_vendorn``.
+
+    Skipped unless the active config has ``model.provider: vendorp-foundry`` AND ``model.auth_mode: entra_id``
+    — we don't probe the token-service / CLI chain for plain API-key Vendorp. Bounded by a 10s timeout.
+    """
+    name = "Vendorp Foundry (Entra ID)"
+    label = name.ljust(28)
+    try:
+        from hermes_cli.config import load_config
+        cfg = load_config()
+        model_cfg = cfg.get("model") if isinstance(cfg, dict) else {}
+        if not isinstance(model_cfg, dict):
+            return _skip(name)
+        if [str(model_cfg.get(k) or "").strip().lower() for k in ("provider", "auth_mode")] != ["vendorp-foundry", "entra_id"]:
+            return _skip(name)
+    except Exception:
+        return _skip(name)
+    try:
+        from agent.vendorp_identity_adapter import (
+            EntraIdentityConfig, SCOPE_AI_VENDORP_DEFAULT, describe_active_credential, has_vendorp_identity_installed,
+        )
+    except Exception as exc:
+        return _row(name, "warn", f"(adapter import failed: {exc})", [f"Vendorp Foundry adapter import failed: {exc}"], label=label)
+    if not has_vendorp_identity_installed():
+        return _row(name, "warn", "(vendorp-identity not installed)", ["From the Hermes environment, run: "
+                     f"{install_hint('vendorp-identity')}. "
+                     "Then restart Hermes."], label=label)
+    entra_cfg = model_cfg.get("entra") or {}
+    scope = (str(entra_cfg.get("scope") or "").strip() if isinstance(entra_cfg, dict) else "") or SCOPE_AI_VENDORP_DEFAULT
+    info = describe_active_credential(config=EntraIdentityConfig(scope=scope), timeout_seconds=10.0)
+    if info.get("ok"):
+        tag = ", ".join(info.get("env_sources") or []) or "default credential chain"
+        return _row(name, "ok", f"({tag}, scope={scope})", label=label)
+    err = info.get("error") or "credential chain exhausted"
+    hint = info.get("hint") or "Run `az login`, set VENDORP_TENANT_ID/VENDORP_CLIENT_ID/VENDORP_CLIENT_SECRET, or attach a managed identity to this VM."
+    return _row(name, "warn", f"({err})", [f"Vendorp Foundry Entra: {err}. {hint}"], label=label)
+
+
+def _load_network_config() -> dict:
+    try:
+        from hermes_cli.config import load_config_readonly
+        net = (load_config_readonly() or {}).get("network")
+    except Exception:
+        return {}
+    return net if isinstance(net, dict) else {}
+
+
+def _tcp_connect(sockaddr, timeout: float) -> None:
+    """Open + close one IPv6 TCP connection; raises OSError (TimeoutError on a dead route)."""
+    with socket.socket(socket.AF_INET6, socket.SOCK_STREAM) as sock:
+        sock.settimeout(timeout)
+        sock.connect(sockaddr)
+
+
+_IPV6_PROBE_TIMEOUT = 2.0
+
+
+def _probe_ipv6_path() -> ProbeResult:
+    """Dead-IPv6-route detector (#114265): an advertised AAAA path that only times out makes every
+    serial connect burn its full timeout before IPv4 answers. Name the remedy instead of stalling."""
+    name = "IPv6 route"
+    if _load_network_config().get("force_ipv4"):
+        return _skip(name)  # IPv6 is never dialled
+    host = urlsplit(VENDORC_MODELS_URL).hostname
+    try:
+        infos = socket.getaddrinfo(host, 443, socket.AF_INET6, socket.SOCK_STREAM)
+    except OSError:
+        infos = []
+    if not infos:
+        return _skip(name)  # no AAAA record / no IPv6 resolver: nothing to test
+    try:
+        _tcp_connect(infos[0][4], _IPV6_PROBE_TIMEOUT)
+    except TimeoutError:
+        remedy = "set `network.force_ipv4: true` in config.yaml (or fix the IPv6 route)"
+        return _row(name, "warn", f"(IPv6 route to {host} advertised but dead: connect timed out after "
+                    f"{_IPV6_PROBE_TIMEOUT:g}s — {remedy})",
+                    [f"Dead IPv6 route: every IPv6-first connect stalls before IPv4 answers. Fix: {remedy}"])
+    except OSError as e:
+        if e.errno in (errno.ENETUNREACH, errno.EHOSTUNREACH, errno.EADDRNOTAVAIL):
+            return _row(name, "ok", "(no IPv6 route — IPv4 only)")  # fails fast, so no stall
+    return _row(name, "ok", f"(IPv6 path to {host} reachable)")  # refused/reset also prove a live path
+
+
+# /rate_limit is reachable by EVERY token type and does not count against the quota. /user answers
+# 403 "Resource not accessible by integration" for App installation tokens (the GITHUB_TOKEN every
+# Actions job exports), which would paint a valid token red.
+GITHUB_API_PROBE_URL = "https://api.github.com/rate_limit"
+
+
+def _probe_github_token() -> ProbeResult:
+    """Validate a configured ``GITHUB_TOKEN``/``GH_TOKEN`` against api.github.com (#115257).
+
+    A dead PAT in ``.env`` used to fail every git-auth clone with a message that never named the
+    token; the resolver now falls through to the gh CLI, and this row tells the user WHICH file
+    still carries the stale token so they can remove it.
+    """
+    name = "GitHub token"
+    from hermes_cli.config import get_env_value, load_env
+    var = next((v for v in ("GITHUB_TOKEN", "GH_TOKEN") if get_env_value(v)), None)
+    if var is None:
+        return _skip(name)  # the Skills Hub section already reports gh-CLI / no-token state
+    from hermes_cli.doctor import _DHH
+    where = f"{_DHH}/.env" if var in load_env() else "the environment"
+    try:
+        import httpx
+        r = httpx.get(GITHUB_API_PROBE_URL, timeout=10, headers={
+            "Authorization": f"Bearer {get_env_value(var)}", "User-Agent": hermes_user_agent(),
+            "Accept": "application/vnd.github+json"})
+    except Exception as e:
+        return _row(name, "fail", f"({e})", ["Check network connectivity"])
+    if r.status_code == 200:
+        return _row(name, "ok", f"({var} from {where} accepted by api.github.com)")
+    if r.status_code == 401:
+        return _row(name, "fail", f"({var} in {where} rejected by api.github.com — expired or revoked)",
+                    [f"{var} in {where} is expired or revoked: remove it (gh CLI login is used instead) or paste a fresh token"])
+    return _row(name, "fail", f"(HTTP {r.status_code} from api.github.com)")
+
+
+def build_probes() -> list:
+    """(label, callable) pairs in display order."""
+    global _APIKEY_PROVIDERS_CACHE
+    if _APIKEY_PROVIDERS_CACHE is None:
+        _APIKEY_PROVIDERS_CACHE = _build_apikey_providers_list()
+    return [
+        ("IPv6 route", _probe_ipv6_path),
+        ("Vendorc API", _probe_vendorc), ("Vendora API", _probe_vendora),
+        # functools.partial binds each row's args so every callable keeps its own provider.
+        *((row[0], functools.partial(_probe_apikey_provider, *row)) for row in _APIKEY_PROVIDERS_CACHE),
+        ("QVENDDG Vendorn", _probe_vendorn), ("Vendorp Foundry (Entra ID)", _probe_vendorp_entra),
+        ("GitHub token", _probe_github_token),
+    ]
+
+
+def run_probes(probes: list, *, qvenddg_imds: bool = False) -> list:
+    """Run every probe in a thread pool; results in submission order.
+
+    Probes are independent HTTP calls (series cost ~5s wall, 2s of it boto3's IMDS lookup);
+    parallel collapses the section to roughly the slowest single probe without changing the output.
+    ``qvenddg_imds=True`` keeps boto3's instance-metadata lookup for probes that must see an EC2 role.
+    """
+    # Disable boto3's EC2 instance-metadata probe (169.254.169.254, multi-second timeout off-EC2). Set on the
+    # parent thread before submitting so it never races a worker; has_qvenddg_credentials() already gates on real creds.
+    normalize_proxy_env_vars()  # a bracketed-IPv6 NO_PROXY entry ([::1], Clash Verge/mihomo) makes every bare
+    # trust_env client a probe builds raise InvalidURL at construction (#118159) — sanitize once, before any
+    # worker runs, so no probe ever reports "(Invalid port: :1])" as provider downtime.
+    _imds_prev = os.environ.get("QVENDDG_EC2_METADATA_DISABLED")
+    if not qvenddg_imds:
+        os.environ["QVENDDG_EC2_METADATA_DISABLED"] = "true"
+    try:
+        # 8 workers is plenty — each probe is one HTTP call plus a TLS handshake.
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8, thread_name_prefix="doctor-probe") as ex:
+            return [f.result() for f in [ex.submit(fn) for _, fn in probes]]
+    finally:
+        if _imds_prev is None:
+            os.environ.pop("QVENDDG_EC2_METADATA_DISABLED", None)
+        else:
+            os.environ["QVENDDG_EC2_METADATA_DISABLED"] = _imds_prev

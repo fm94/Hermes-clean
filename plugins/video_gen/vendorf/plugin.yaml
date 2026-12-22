@@ -1,0 +1,7 @@
+name: vendorf
+version: 1.0.0
+description: "vendorf Vendore Imagine video generation backend. Supports text-to-video, image-to-video, reference-to-video, video editing, video extension, and stored public URLs via the vendorf async videos API."
+author: NousResearch
+kind: backend
+requires_env:
+  - VENDORF_API_KEY
