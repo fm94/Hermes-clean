@@ -89,7 +89,7 @@ REMOVE_GLOBS = [
     "**/__pycache__",
 ]
 APP_TEST_RE = re.compile(r"(?:^|/)(?:.*\.(?:test|spec)\.[^/]+|.*test-helpers\.[^/]+)$")
-KEEP_SCRIPTS = {"build", "bundles", "msix-shared.mjs", "release-content-types.json", "upstream_sync.py"}
+KEEP_SCRIPTS = {"build", "bundles", "msix-shared.mjs", "release-content-types.json", "upstream_sync.py", "desktop-build-status.cjs"}
 KEEP_MODEL_PROVIDERS = {"custom", "github-copilot", "README.md"}
 KEEP_LOCALES = {"en.yaml"}
 PLACEHOLDER_SHRINKS = {

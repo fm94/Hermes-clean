@@ -13,15 +13,25 @@ if not exist "%HERMES_DESKTOP_PYTHON%" (
   exit /b 1
 )
 
-if not exist "%ROOT%\apps\desktop\dist\electron-main.mjs" (
-  echo Desktop build not found; installing/building once...
-  pushd "%ROOT%"
-  call pnpm install --frozen-lockfile
-  if errorlevel 1 exit /b 1
+set "NEED_BUILD=0"
+node "%ROOT%\scripts\desktop-build-status.cjs" "%ROOT%" >nul 2>nul
+if errorlevel 1 set "NEED_BUILD=1"
+
+if "%NEED_BUILD%"=="1" (
+  echo Rebuilding Hermes Desktop for the current checkout ^(one-time after updates^)...
+  if not exist "%ROOT%\apps\desktop\node_modules\electron" (
+    pushd "%ROOT%"
+    call pnpm install --frozen-lockfile
+    if errorlevel 1 exit /b 1
+    popd
+  )
   pushd "%ROOT%\apps\desktop"
   call pnpm run build
-  if errorlevel 1 exit /b 1
-  popd
+  if errorlevel 1 (
+    echo Desktop build failed. Run "cd apps\desktop ^&^& pnpm run build" to see the full output.
+    popd
+    exit /b 1
+  )
   popd
 )
 
