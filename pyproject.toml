@@ -264,9 +264,6 @@ update-startup-files = [
 ]
 
 [tool.hermes.extras-platforms]
-matrix = "sys_platform == 'linux'"
-matrix-e2ee = "sys_platform == 'linux'"
-google-chat = "platform_machine != 'ARM64' or sys_platform != 'win32'"
 wake-openwakeword = "(platform_machine != 'ARM64' or sys_platform != 'win32') and (platform_machine != 'x86_64' or sys_platform != 'darwin')"
 stt-whisper = "(platform_machine != 'ARM64' or sys_platform != 'win32') and (platform_machine != 'x86_64' or platform_system != 'Darwin') and sys_platform != 'android'"
 neutts = "python_version < '3.14'"

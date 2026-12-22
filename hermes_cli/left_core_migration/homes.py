@@ -173,9 +173,21 @@ def _home_env(home: Path, name: str, *, process_env: bool) -> str:
     return value
 
 
+def _bundled_model_provider(plugin: str) -> bool:
+    """Whether this fork ships *plugin* as a bundled model-provider plugin.
+
+    ``plugins/model-providers/<name>/`` is part of the source checkout and loads
+    through provider discovery, not through ``<home>/plugins/``. Migration must
+    treat it as present instead of fetching a catalog copy for a provider that
+    is already bundled (e.g. GitHub Copilot).
+    """
+    repo_root = Path(__file__).resolve().parents[2]
+    return (repo_root / "plugins" / "model-providers" / plugin).is_dir()
+
+
 def plugin_present(plugin: str, home: Path) -> bool:
-    """Installed in *home* (enabled or not: a user who disabled it chose to). Read-only."""
-    return (home / "plugins" / plugin).is_dir()
+    """Installed in *home* or bundled with this fork (enabled or not). Read-only."""
+    return (home / "plugins" / plugin).is_dir() or _bundled_model_provider(plugin)
 
 
 def _placed(home: Path, plugin: str) -> Path:

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Synchronise this single-commit, sanitized fork with upstream Hermes.
+"""Synchronise this sanitized fork with upstream Hermes.
 
-The remote `main` branch of this fork is always ONE orphan commit (no upstream
-history).  That keeps clones small and clean, but it means a normal
+`main` is a normal branch carrying this fork's own linear commits (never
+upstream history).  That keeps clones clean, but it means a normal
 `git merge upstream/main` cannot be run directly on `main`.
 
 This tool bridges the two worlds:
@@ -19,8 +19,9 @@ This tool bridges the two worlds:
      `.upstream/scan.json` (the policy file stores only SHA-256 hashes, never
      the blocked words), rewrites `.upstream-sync.json`, and writes a new
      single orphan commit to local `main`.
-  4. `push` (or `sync --push`) force-pushes only `main` with `--force-with-lease`.
-     Upstream history never leaves this machine.
+  4. The new snapshot is committed **on top of local `main`** (history is kept),
+     and `push` (or `sync --push`) pushes `main` normally.  Upstream history never
+     leaves this machine and nothing is force-pushed.
 
 Typical use (from the repo root, with the Python venv):
 
@@ -30,14 +31,15 @@ Typical use (from the repo root, with the Python venv):
     python scripts/upstream_sync.py status
 
 If `sync` reports scan hits, local main has still been updated so you can edit
-the files.  Fix them, then:
+the files.  Fix them, then add a follow-up commit and push:
 
-    git add -A && git commit --amend --no-edit
+    git add -A && git commit -m "Sanitise synced upstream changes"
     python scripts/upstream_sync.py push
 
 `push` refuses to publish while the scan still reports hits (use `--force` only
-if a hit is a deliberate false positive).  The script never creates branches on
-the remote and never pushes tags or upstream history.
+if a hit is a deliberate false positive — it only bypasses the scan, never Git
+force).  The script never creates branches on the remote and never pushes tags
+or upstream history.
 """
 
 from __future__ import annotations
@@ -303,9 +305,6 @@ def merge_messages(proc: subprocess.CompletedProcess) -> list[str]:
 def do_push(force: bool = False) -> None:
     ensure_clean_tracked()
     ensure_on_main()
-    count = git_out("rev-list", "--count", "main")
-    if count != "1":
-        fail(f"local main has {count} commits; the fork must publish exactly one orphan commit")
     if not force:
         tracked = git_out("ls-files").splitlines()
         hits = scan_tree(ROOT, tracked)
@@ -313,13 +312,11 @@ def do_push(force: bool = False) -> None:
             for h in hits[:50]:
                 print(h)
             fail(f"scan found {len(hits)} item(s) in the working tree; fix them (or use --force for false positives) before pushing")
-    git("fetch", "origin", "main")
-    res = git("push", "--force-with-lease", "origin", "main", check=False)
+    res = git("push", "origin", "main", check=False)
     if res.returncode != 0:
         print(res.stdout + res.stderr, file=sys.stderr)
-        fail("push failed (was origin/main changed by someone else?)")
-    print("pushed single orphan commit to origin/main")
-
+        fail("git push origin main failed")
+    print("pushed main to origin (normal push, history preserved)")
 
 def cmd_sync(args: argparse.Namespace) -> int:
     ensure_clean_tracked()
@@ -375,20 +372,20 @@ def cmd_sync(args: argparse.Namespace) -> int:
             print(f"  ... and {len(hits) - 50} more")
 
         new_tree = write_tree(dest, tmp)
-        message = f"Hermes-clean: sync upstream {upstream_commit[:12]} (single-commit snapshot)"
-        new_commit = git_out("commit-tree", new_tree, "-m", message)
+        message = f"Hermes-clean: sync upstream {upstream_commit[:12]}"
+        new_commit = git_out("commit-tree", new_tree, "-p", old_main, "-m", message)
         files = len(git_out("ls-tree", "-r", "--name-only", new_commit).splitlines())
 
     if args.dry_run:
-        print(f"dry-run: would replace main {old_main[:12]} with single commit {new_commit[:12]} ({files} files), base {upstream_commit[:12]}")
+        print(f"dry-run: would add commit {new_commit[:12]} on main {old_main[:12]} ({files} files), base {upstream_commit[:12]}")
         return 2 if hits else 0
 
     git("update-ref", "refs/heads/main", new_commit, old_main)
     git("reset", "--hard", "main")
-    print(f"local main updated: {old_main[:12]} -> {new_commit[:12]} ({files} files), upstream base {upstream_commit[:12]}")
+    print(f"local main advanced: {old_main[:12]} -> {new_commit[:12]} ({files} files), upstream base {upstream_commit[:12]}")
     if hits:
         print("scan found items needing sanitisation; edit the listed files, then run:")
-        print("  git add -A && git commit --amend --no-edit")
+        print("  git add -A && git commit -m \"Sanitise synced upstream changes\"")
         print("  python scripts/upstream_sync.py push")
         if args.push:
             print("refusing to push while scan hits remain")
@@ -409,7 +406,7 @@ def cmd_status(args: argparse.Namespace) -> int:
     state = load_state()
     print(f"upstream url : {state.get('upstream_url')}")
     print(f"upstream base: {state.get('base_commit')}")
-    print(f"local main   : {git_out('rev-parse', '--short=12', 'main')} ({git_out('rev-list', '--count', 'main')} commit)")
+    print(f"local main   : {git_out('rev-parse', '--short=12', 'main')} ({git_out('rev-list', '--count', 'main')} commits)")
     try:
         remote = git_out("rev-parse", "--short=12", "upstream/main")
         print(f"upstream/main: {remote}")
@@ -419,14 +416,14 @@ def cmd_status(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Sync this single-commit fork with upstream while keeping sanitisation and one-commit main.")
+    parser = argparse.ArgumentParser(description="Sync this fork with upstream while keeping sanitisation and linear fork-only history.")
     sub = parser.add_subparsers(dest="command", required=True)
     p_sync = sub.add_parser("sync", help="fetch upstream, merge, clean, scan, update local main (and optionally push)")
-    p_sync.add_argument("--push", action="store_true", help="push with --force-with-lease if scan is clean")
+    p_sync.add_argument("--push", action="store_true", help="push normally if scan is clean")
     p_sync.add_argument("--dry-run", action="store_true", help="build the merged snapshot but do not update local main")
     p_sync.add_argument("--upstream-url", help="override upstream repository URL (default from .upstream-sync.json)")
     p_sync.set_defaults(func=cmd_sync)
-    p_push = sub.add_parser("push", help="force-with-lease push local single-commit main after scan check")
+    p_push = sub.add_parser("push", help="push local main normally after scan check")
     p_push.add_argument("--force", action="store_true", help="push even if the scan reports hits (false positives)")
     p_push.set_defaults(func=cmd_push)
     p_status = sub.add_parser("status", help="show upstream base and local main commit")

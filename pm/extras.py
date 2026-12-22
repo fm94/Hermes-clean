@@ -15,16 +15,9 @@ from typing import Callable
 
 # extra name -> module that proves it is installed
 ANCHORS: dict[str, str | tuple[str, ...]] = {
-    "vendora": "vendora",
-    "vendorn": "boto3",
-    "vendoro": "google.auth",
-    "vendorp-identity": "vendorp.identity",
-    "vendoraz": "vendoraz_py",
-    "vendoraa": "vendoraa",
     "parallel-web": "parallel",
     "ddgs": "ddgs",
     "otlp": "opentelemetry.sdk",
-    "vendorg": "vendorg",
     "edge-tts": "edge_tts",
     "neutts": "neutts",
     "kittentts": ("kittentts", "soundfile"),
@@ -33,30 +26,17 @@ ANCHORS: dict[str, str | tuple[str, ...]] = {
     "voice": "faster_whisper",
     "stt-whisper": "faster_whisper",
     "audio-io": ("sounddevice", "numpy"),
-    "silk": "pilk",
     "wake": "pyopen_wakeword",
     "wake-openwakeword": "pyopen_wakeword",
     "wake-sherpa": "sherpa_onnx",
     "wake-porcupine": "pvporcupine",
-    "vendorax": "vendorax_client",
-    "messaging": "telegram",
-    "telegram": "telegram",
-    "discord": "discord",
-    "slack": "slack_bolt",
-    "matrix": ("mautrix", "asyncpg", "aiosqlite", "markdown", "aiohttp_socks"),
     # Encryption closure, installed only when MATRIX_E2EE_MODE is on: every
     # package `mautrix[encryption]` adds, since `mautrix.crypto` (OlmMachine)
     # imports them all. python-olm alone (kept from an older venv beside plain
     # mautrix) does not import OlmMachine. `matrix` already proves mautrix.
-    "matrix-e2ee": ("olm", "unpaddedbase64", "Crypto", "base58"),
-    "vendorbd": "vendorlk_oapi",
     "keychain": "keyring",
-    "teams": "microsoft_teams.apps",
     "modal": "modal",
-    "qvendg": "qvendg",
-    "qvenda": "qvenda",
     "google": ("googleapiclient", "google.auth", "google_auth_oauthlib.flow", "google_auth_httplib2"),
-    "google-chat": "google.cloud.pubsub_v1",
     "youtube": "youtube_transcript_api",
     "acp": "acp",
     "web": "fastapi",
@@ -398,6 +378,22 @@ def _canonical(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
+def _declared_extra_names(project_root: Path) -> set[str]:
+    """Canonical names of the extras *project_root*'s pyproject actually declares.
+
+    Only these can be passed to ``uv sync --extra``; an ANCHORS row whose
+    extra was removed from the fork must never be carried from an old venv.
+    """
+    import tomllib
+
+    try:
+        with (Path(project_root) / "pyproject.toml").open("rb") as f:
+            table = tomllib.load(f).get("project", {}).get("optional-dependencies", {})
+    except (OSError, ValueError):
+        return set()
+    return {_canonical(str(key)) for key in table} if isinstance(table, dict) else set()
+
+
 def droppable_extras(project_root: Path) -> list[str]:
     """Declared extras ``--without`` may drop: not ``all`` and nothing ``all`` pulls in.
 
@@ -484,10 +480,11 @@ def legacy_selection(project_root: Path) -> list[str]:
     trees = _pre_pm_site_packages(root)
     # The old venv is never deleted, so this scan repeats for any data root without facts.
     refused = declined_extras(root)
+    declared = _declared_extra_names(root)
     carried = sorted(
         # An umbrella extra shares its anchor with one member; carrying it
         # would install every sibling the user never chose.
-        extra for extra in ANCHORS if extra not in {"messaging", "voice", "wake"} and extra not in refused
+        extra for extra in ANCHORS if _canonical(extra) in declared and extra not in {"messaging", "voice", "wake"} and extra not in refused
         # PM refuses a gated extra outside its platform even if a hand-synced venv carried it.
         # Installed first: judging a gate may cost a PM-runtime subprocess.
         if any(all(_installed_in(tree, anchor) for anchor in _anchors(extra)) for tree in trees)
@@ -583,8 +580,9 @@ def committed_generation_extras(project_root: Path) -> list[str]:
     trees = [tree for tree in (site_packages(venv), *venv.glob("lib/python*/site-packages")) if tree.is_dir()]
     held = _covered_extras(root, fact["extras"])
     refused = declined_extras(root)
+    declared = _declared_extra_names(root)
     return sorted(
-        extra for extra in ANCHORS if extra not in {"messaging", "voice", "wake"} and _canonical(extra) not in held
+        extra for extra in ANCHORS if _canonical(extra) in declared and extra not in {"messaging", "voice", "wake"} and _canonical(extra) not in held
         and extra not in refused
         and any(all(_installed_in(tree, anchor) for anchor in _anchors(extra)) for tree in trees)
         and extra_supported(extra, importable=lambda _anchor: False))

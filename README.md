@@ -67,7 +67,7 @@ You can also double-click `start-hermes.cmd` (or create a desktop shortcut to it
 - Desktop: **Settings → Accounts → GitHub Copilot → Sign in** (device-code flow: open the shown link, enter the code), or
 - CLI: `.venv\Scripts\python.exe -m hermes_cli.main auth add copilot`
 
-After sign-in, pick **GitHub Copilot** in the model picker (or set `model.provider: copilot` and e.g. `model.default: gpt-4.1` in `%USERPROFILE%\.hermes\config.yaml`). `COPILOT_GITHUB_TOKEN` / `hermes auth add copilot --api-key <token>` also works without the browser flow.
+The Copilot provider is already bundled in `plugins/model-providers/github-copilot` — no separate plugin install is needed, and Hermes will not try to fetch it from the plugin catalog. After sign-in, pick **GitHub Copilot** in the model picker (or set `model.provider: copilot` and e.g. `model.default: gpt-4.1` in `%USERPROFILE%\.hermes\config.yaml`). `COPILOT_GITHUB_TOKEN` / `hermes auth add copilot --api-key <token>` also works without the browser flow.
 
 ### 2) Custom OpenAI-compatible endpoint
 
@@ -111,7 +111,7 @@ Compared with upstream Hermes Agent, these modules/features (and their tests, do
 
 ## Update from upstream
 
-`main` of this fork is always **one orphan commit** (no upstream history on GitHub, so clones stay small). `scripts/upstream_sync.py` brings in new upstream commits without changing that:
+`main` is a normal linear branch carrying only this fork's own commits (upstream history is never pushed). `scripts/upstream_sync.py` brings in new upstream commits as additional commits on top of `main`:
 
 ```powershell
 # optional; the script adds the upstream remote automatically if missing
@@ -120,7 +120,7 @@ git remote add upstream https://github.com/NousResearch/hermes-agent.git
 # preview: fetch, merge, clean and scan without touching local main
 .venv\Scripts\python.exe scripts\upstream_sync.py sync --dry-run
 
-# update local main (still one orphan commit) and print the scan report
+# update local main with a new commit and print the scan report
 .venv\Scripts\python.exe scripts\upstream_sync.py sync
 
 # when the scan is clean (or after fixing reported lines and amending), publish
@@ -133,10 +133,10 @@ git remote add upstream https://github.com/NousResearch/hermes-agent.git
 How it works:
 - `.upstream-sync.json` records the upstream commit the snapshot corresponds to (`base_commit`).
 - `sync` fetches upstream `main`, builds a temporary snapshot commit parented on that base and merges the new upstream commits with Git's 3-way merge (`-X ours`, so our fork's sanitized version wins conflicts).
-- It then re-applies the fork's removal rules (extra provider plugins, messaging platforms, tests, docs, non-English locales, extra scripts, etc.), verifies the tree against the hashed policy in `.upstream/scan.json` (only SHA-256 hashes of blocked terms/URLs are stored, never the plain words), updates `.upstream-sync.json` to the new upstream commit, and writes a fresh single orphan commit to local `main`.
-- If the scan reports `banned term` or `non-allowlisted URL host` hits (new upstream lines mentioning a removed provider or an unknown URL), local `main` is updated so you can edit those files. Fix them, run `git add -A && git commit --amend --no-edit`, then `python scripts/upstream_sync.py push`. `push` refuses to publish while scan hits remain unless `--force` is passed for a known false positive.
+- It then re-applies the fork's removal rules (extra provider plugins, messaging platforms, tests, docs, non-English locales, extra scripts, etc.), verifies the tree against the hashed policy in `.upstream/scan.json` (only SHA-256 hashes of blocked terms/URLs are stored, never the plain words), updates `.upstream-sync.json` to the new upstream commit, and commits the result **on top of local `main`** (history is kept).
+- If the scan reports `banned term` or `non-allowlisted URL host` hits (new upstream lines mentioning a removed provider or an unknown URL), local `main` is updated so you can edit those files. Fix them, add a follow-up commit with `git add -A && git commit -m "Sanitise synced upstream changes"`, then `python scripts/upstream_sync.py push`. `push` refuses to publish while scan hits remain unless `--force` is passed for a known false positive (that only bypasses the scan, never Git history).
 - `uv.lock` is committed for this fork's cleaned `pyproject.toml`. If an upstream sync ever changes dependencies in `pyproject.toml`, run `uv lock` and include the refreshed `uv.lock` in the same commit.
-- `push` verifies local `main` has exactly one commit and runs `git push --force-with-lease origin main`. Upstream remote refs/history stay local; nothing but the single snapshot commit is ever pushed to `origin`.
+- `push` runs a normal `git push origin main` after the scan check. Upstream remote refs/history stay local; only this fork's commits are ever pushed to `origin` — no force push, no upstream history.
 - `python scripts/upstream_sync.py status` shows the recorded base, local `main`, and the fetched `upstream/main`.
 
 ## CLI quick reference

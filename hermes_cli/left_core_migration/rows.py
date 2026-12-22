@@ -209,19 +209,6 @@ LEFT_CORE: tuple[LeftCoreFeature, ...] = (
         command="import-agent", old_cli=("claw",),
     ),
     LeftCoreFeature(
-        # Core kept COPILOT_GITHUB_TOKEN and the two base-URL overrides out of children as provider env
-        # (Tier 2: credentialed CLIs still get them); GH_TOKEN/GITHUB_TOKEN stay on core's static lists.
-        plugin="github-copilot", label="GitHub Copilot", in_use=copilot_in_use,
-        unchanged="your COPILOT_GITHUB_TOKEN / GH_TOKEN / GITHUB_TOKEN and `hermes auth add copilot` logins, model "
-                  "names and copilot-acp settings are unchanged",
-        private_env=("COPILOT_GITHUB_TOKEN", "COPILOT_API_BASE_URL", "COPILOT_ACP_BASE_URL"),
-        providers=_COPILOT_API + _COPILOT_ACP, hosts=("githubcopilot.com", "models.github.ai"),
-        profile_env=("HERMES_COPILOT_ACP_COMMAND", "HERMES_COPILOT_ACP_ARGS", "COPILOT_CLI_PATH",
-                     "COPILOT_ACP_BASE_URL"),
-        launch_env=("HERMES_COPILOT_ACP_COMMAND", "HERMES_COPILOT_ACP_ARGS", "COPILOT_CLI_PATH"),
-        notice=copilot_relogin_notice,
-    ),
-    LeftCoreFeature(
         # Core keeps GOOGLE_API_KEY / VENDORD_API_KEY / VENDORD_BASE_URL in the Tier 2 provider blocklist;
         # Google AI Ultra OAuth tokens and DPoP key material stay stripped at Tier 1 even before the plugin loads.
         # ``hosts`` is intentionally omitted because ``google_in_use`` distinguishes native Vendord/Vendoro Express
